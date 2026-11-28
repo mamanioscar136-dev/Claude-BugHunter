@@ -1,0 +1,36 @@
+{
+  "_comment": "Selectores CSS de Alibaba.com. Alibaba cambia su HTML con frecuencia: valide y ajuste estos selectores en su cuenta (ver docs/MANUAL.md §7). Si un selector no encuentra nada, el agente NO adivina: abre una intervención 'unexpected_page'.",
+  "_validated_on": null,
+  "search_url": "https://www.alibaba.com/trade/search?SearchText={query}&page={page}",
+  "search": {
+    "card": "div.search-card-item, div.fy23-search-card, div.organic-list-offer-outter",
+    "product_link": "a.search-card-e-slider__link, a[href*='/product-detail/']",
+    "title": "h2.search-card-e-title, .search-card-e-title span, h2",
+    "price": ".search-card-e-price-main, .search-card-e-price__original, .elements-offer-price-normal",
+    "moq": ".search-card-m-sale-features__item, .search-card-e-moq, .element-offer-minorder-normal",
+    "company_link": "a.search-card-e-company, a[href*='.en.alibaba.com']",
+    "verified_badge": ".search-card-e-verified, img[alt*='Verified'], .verified-supplier-icon",
+    "years": ".search-card-e-supplier__year, .supplier-year",
+    "country": ".search-card-e-country, .seb-supplier-country",
+    "rating": ".search-card-e-review strong, .seb-supplier-review__score",
+    "next_page": "a.pagination-next, button.next-pagination-item.next"
+  },
+  "contact": {
+    "contact_button": "a:has-text('Contact supplier'), button:has-text('Contact supplier'), a:has-text('Chat now')",
+    "message_textarea": "textarea#inquiry-content, textarea[name='content'], div.inquiry-form textarea",
+    "send_button": "button:has-text('Send inquiry'), button:has-text('Send'), input[type=submit][value*='Send']"
+  },
+  "message_center": {
+    "url": "https://message.alibaba.com/message/messenger.htm",
+    "conversation_item": ".conversation-item, .session-item, li[data-session-id]",
+    "conversation_unread": ".unread, .badge-unread",
+    "conversation_name": ".conversation-name, .session-name",
+    "message_item": ".message-item, .msg-item, div[data-msg-id]",
+    "message_text": ".message-text, .msg-content, .text-content",
+    "message_from_them": ".message-item-left, .msg-left, .item-left",
+    "attachment_link": "a[href*='download'], a[href*='.pdf'], img.msg-image"
+  },
+  "login_markers": ["input#fm-login-id", "form#login-form", "iframe[src*='login']", "a:has-text('Sign in')"],
+  "captcha_markers": ["#nc_1_wrapper", "iframe[src*='captcha']", ".nc-container", "#baxia-dialog-content", "div[id*='punish']"],
+  "mfa_markers": ["input[name*='verifyCode']", "text=verification code", "text=Verify your identity"]
+}

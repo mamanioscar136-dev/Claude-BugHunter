@@ -1,0 +1,73 @@
+# JARVIS PROCUREMENT AI — despliegue en VPS
+#   docker compose up -d --build
+# Todos los puertos se publican SOLO en 127.0.0.1. Acceso remoto: túnel SSH o el proxy HTTPS (perfil "https").
+name: jarvis-procurement
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-jarvis_procurement}
+      MYSQL_USER: ${DB_USER:-jarvis}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD en .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?defina DB_ROOT_PASSWORD en .env}
+      TZ: UTC
+    command: ["--log-bin-trust-function-creators=1", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      retries: 12
+
+  agent:
+    build: ./agent
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: mysql
+      STORAGE_DIR: /data/storage
+      BROWSER_PROFILE_DIR: /data/browser-profile
+    depends_on:
+      mysql: { condition: service_healthy }
+    volumes:
+      - browser-profile:/data/browser-profile
+      - storage:/data/storage
+    ports:
+      - "127.0.0.1:6080:6080"      # noVNC (solo localhost del VPS → túnel SSH)
+    shm_size: "1gb"
+
+  panel:
+    build: ./panel
+    restart: unless-stopped
+    environment:
+      DB_HOST: mysql
+      DB_NAME: ${DB_NAME:-jarvis_procurement}
+      DB_USER: ${DB_USER:-jarvis}
+      DB_PASSWORD: ${DB_PASSWORD}
+      STORAGE_DIR: /data/storage
+      PANEL_HTTPS: ${PANEL_HTTPS:-0}
+    depends_on:
+      mysql: { condition: service_healthy }
+    volumes:
+      - storage:/data/storage
+    ports:
+      - "127.0.0.1:8080:80"
+
+  # HTTPS automático (Let's Encrypt) — opcional: docker compose --profile https up -d
+  caddy:
+    image: caddy:2.8
+    profiles: ["https"]
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${PANEL_DOMAIN:-panel.example.com} --to panel:80
+    ports: ["80:80", "443:443"]
+    volumes: [caddy-data:/data]
+
+volumes:
+  mysql-data:
+  browser-profile:
+  storage:
+  caddy-data:
