@@ -38,7 +38,7 @@ export default async function Home() {
         <Stat label="Esperando aprobación" value={s.WAITING_APPROVAL ?? 0} tone={(s.WAITING_APPROVAL ?? 0) > 0 ? "warn" : "default"} />
       </div>
 
-      <div className="mt-6 grid gap-4 xl:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card title="Actividad reciente" className="xl:col-span-2">
           {d.recent.length === 0 ? (
             <Empty>Aún no hay actividad. Envía una instrucción desde el chat para empezar.</Empty>

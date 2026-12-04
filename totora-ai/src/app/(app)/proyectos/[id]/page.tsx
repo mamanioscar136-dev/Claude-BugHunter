@@ -27,7 +27,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           )
         }
       />
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card title="Tareas del proyecto" className="xl:col-span-2">
           {tasks.length === 0 ? <Empty>Sin tareas</Empty> : (
             <Table head={["Tarea", "Agente", "Estado", "Coste", "Creada"]}>

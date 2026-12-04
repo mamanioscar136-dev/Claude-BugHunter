@@ -18,7 +18,7 @@ export default async function ChatPage({ searchParams }: { searchParams: Promise
   return (
     <>
       <PageHeader title="Chat con TOTORA AI" subtitle="Conversa, aclara requisitos o envía instrucciones como tareas autónomas" />
-      <div className="grid gap-4 lg:grid-cols-[240px_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[240px_1fr]">
         <aside className="rounded-xl border border-line bg-panel p-2 lg:max-h-[75vh] lg:overflow-y-auto">
           <Link href="/chat" className="mb-1 block rounded-lg px-3 py-2 text-sm text-accent hover:bg-panel-2">+ Nueva conversación</Link>
           {convs.map((x) => (

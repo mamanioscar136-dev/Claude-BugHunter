@@ -19,7 +19,7 @@ export default async function AgentsPage() {
   return (
     <>
       <PageHeader title="Agentes" subtitle="Cinco agentes especializados que comparten memoria y una cola centralizada de tareas" />
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {AGENT_ROLES.map((role, i) => {
           const rows = stats.filter((s) => s.assigned_agent === role);
           const n = (st: string) => rows.find((r) => r.status === st)?.n ?? 0;

@@ -22,7 +22,7 @@ export default async function SettingsPage() {
   return (
     <>
       <PageHeader title="Configuración" subtitle={`Rol: ${profile?.role ?? "—"}`} />
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card title="Estado del agente">
           <p className="mb-3 text-sm">El agente está <strong className={settings.agent_paused ? "text-warn" : "text-accent"}>{settings.agent_paused ? "en pausa" : "activo"}</strong>. En pausa, el worker no reclama nuevas tareas (las que están en curso terminan).</p>
           {canEdit && (settings.agent_paused

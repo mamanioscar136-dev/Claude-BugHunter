@@ -15,7 +15,7 @@ export default async function GitHubPage() {
   return (
     <>
       <PageHeader title="GitHub" subtitle="Integración mediante GitHub App con permisos mínimos y tokens de instalación de 1 hora" />
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Card title="Estado">
           <ul className="space-y-1 text-sm">
             <li>GitHub App en el servidor: {appConfigured ? <span className="text-accent">configurada</span> : <span className="text-danger">no configurada (GITHUB_APP_ID / GITHUB_APP_PRIVATE_KEY)</span>}</li>

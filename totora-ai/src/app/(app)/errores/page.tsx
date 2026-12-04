@@ -12,7 +12,7 @@ export default async function ErrorsPage() {
   return (
     <>
       <PageHeader title="Errores" subtitle="Fallos de tareas, eventos de error y errores de proveedores de IA" />
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Card title="Tareas fallidas">
           {failed.length === 0 ? <Empty>Ninguna</Empty> : (
             <ul className="divide-y divide-line/60 text-sm">

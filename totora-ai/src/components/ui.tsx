@@ -15,7 +15,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function Card({ title, children, className = "", right }: { title?: string; children: ReactNode; className?: string; right?: ReactNode }) {
   return (
-    <section className={`rounded-xl border border-line bg-panel p-4 ${className}`}>
+    <section className={`min-w-0 rounded-xl border border-line bg-panel p-4 ${className}`}>
       {title && (
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="text-sm font-medium uppercase tracking-wide text-muted">{title}</h2>

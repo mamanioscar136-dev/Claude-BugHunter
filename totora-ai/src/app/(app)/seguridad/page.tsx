@@ -36,7 +36,7 @@ export default async function SecurityPage() {
           </ul>
         )}
       </Card>
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card title="Automático"><ul className="space-y-1 font-mono text-xs">{AUTO_ACTIONS.map((a) => <li key={a}>{a}</li>)}</ul></Card>
         <Card title="Requiere autorización"><ul className="space-y-1 font-mono text-xs text-warn">{APPROVAL_ACTIONS.map((a) => <li key={a}>{a}</li>)}</ul></Card>
         <Card title="Prohibido"><ul className="space-y-1 font-mono text-xs text-danger">{FORBIDDEN_ACTIONS.map((a) => <li key={a}>{a}</li>)}</ul><p className="mt-2 text-xs text-muted">Cualquier acción no listada se deniega por defecto.</p></Card>

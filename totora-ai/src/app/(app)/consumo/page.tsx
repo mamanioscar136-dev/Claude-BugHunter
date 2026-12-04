@@ -23,7 +23,7 @@ export default async function UsagePage() {
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-panel-2" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Presupuesto consumido">
         <div className={`h-full ${pct > 80 ? "bg-warn" : "bg-accent"}`} style={{ width: `${pct}%` }} />
       </div>
-      <div className="mt-4 grid gap-4 xl:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Card title="Coste diario (30 días)">
           {u.byDay.length === 0 ? <Empty>Sin consumo</Empty> : (
             <div className="flex h-40 items-end gap-1" role="img" aria-label="Gráfico de coste diario">

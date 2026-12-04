@@ -20,7 +20,7 @@ export default async function MemoryPage({ searchParams }: { searchParams: Promi
   return (
     <>
       <PageHeader title="Memoria" subtitle="Memoria persistente separada por usuario y proyecto (PostgreSQL + pgvector). Los agentes la consultan antes de cada tarea." />
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card title="Añadir memoria" className="xl:order-2"><MemoryForm projects={projects} /></Card>
         <Card title={`Memorias (${memories.length})`} className="xl:col-span-2">
           <form className="mb-3">

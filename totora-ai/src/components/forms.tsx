@@ -51,7 +51,7 @@ export function NewProjectForm() {
         });
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="text-sm">Nombre
           <input className={`${inputCls} mt-1`} required maxLength={120} value={name} onChange={(e) => { setName(e.target.value); if (!touchedSlug) setSlug(toSlug(e.target.value)); }} />
         </label>
@@ -62,7 +62,7 @@ export function NewProjectForm() {
       <label className="text-sm">Descripción
         <textarea name="description" rows={2} className={`${inputCls} mt-1`} maxLength={4000} />
       </label>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="text-sm">Repositorio GitHub (opcional)
           <input name="github_repo" placeholder="organizacion/repositorio" className={`${inputCls} mt-1 font-mono`} pattern="[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+" />
         </label>
@@ -232,7 +232,7 @@ export function SettingsForm({ settings, models }: { settings: Record<string, un
           {!models.some((m) => m.model === settings.model) && <option value={`${settings.provider}|${settings.model}`}>{String(settings.model)} ({String(settings.provider)})</option>}
         </select>
       </label>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <label className="text-sm">Presupuesto mensual (USD)<input name="monthly_budget_usd" type="number" step="0.01" min={0} defaultValue={String(settings.monthly_budget_usd)} className={`${inputCls} mt-1`} /></label>
         <label className="text-sm">Presupuesto por tarea (USD)<input name="per_task_budget_usd" type="number" step="0.01" min={0} defaultValue={String(settings.per_task_budget_usd)} className={`${inputCls} mt-1`} /></label>
         <label className="text-sm">Tareas simultáneas<input name="max_concurrent_tasks" type="number" min={1} max={20} defaultValue={String(settings.max_concurrent_tasks)} className={`${inputCls} mt-1`} /></label>

@@ -44,7 +44,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
           </Table>
         )}
       </Card>
-      <div className="mt-4 grid gap-4 xl:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Card title="Nueva tarea"><NewTaskForm projects={projects} /></Card>
         <Card title="Tareas programadas">
           <ScheduleForm projects={projects} />

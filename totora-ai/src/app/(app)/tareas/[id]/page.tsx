@@ -59,7 +59,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
         <Stat label="Prioridad" value={t.priority} />
         <Stat label="Creada" value={<span className="text-base">{fmtDate(t.created_at)}</span>} />
       </div>
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card title="Registro de operaciones" className="xl:col-span-2">
           {events.length === 0 ? <Empty>Sin eventos todavía</Empty> : (
             <ol className="space-y-1 font-mono text-xs">
