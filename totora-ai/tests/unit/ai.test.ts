@@ -11,7 +11,7 @@ const noSleep = { sleep: async () => {} };
 
 describe("proveedor OpenAI", () => {
   it("envía la petición correcta y lee el uso de tokens", async () => {
-    let body: any;
+    let body: { messages: unknown[]; response_format: unknown } = { messages: [], response_format: null };
     const fetchImpl = (async (_url: string, init: RequestInit) => {
       body = JSON.parse(String(init.body));
       return new Response(JSON.stringify({ model: "gpt-4o-mini", choices: [{ message: { content: '{"ok":true}' }, finish_reason: "stop" }], usage: { prompt_tokens: 12, completion_tokens: 3 } }), { status: 200 });

@@ -1,0 +1,56 @@
+name: totora-ai
+
+# CI de TOTORA AI: tipos, lint, pruebas unitarias/integración (Postgres + pgvector
+# y sandbox Docker reales), build de producción y E2E con Playwright.
+on:
+  pull_request:
+    paths: ["totora-ai/**", ".github/workflows/totora-ai.yml"]
+  push:
+    branches: [main]
+    paths: ["totora-ai/**", ".github/workflows/totora-ai.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: totora-ai-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: totora-ai
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      TEST_DATABASE_ADMIN_URL: postgres://postgres:postgres@localhost:5432/postgres
+      E2E_DATABASE_ADMIN_URL: postgres://postgres:postgres@localhost:5432/postgres
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: totora-ai/package-lock.json
+      - run: npm ci
+      - name: Imágenes del sandbox
+        run: docker pull python:3.12-alpine && docker pull node:22-alpine
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: Pruebas unitarias e integración
+        run: npm test
+      - name: Navegador para E2E
+        run: npx playwright install --with-deps chromium
+      - name: E2E (build de producción + Playwright)
+        run: npm run test:e2e

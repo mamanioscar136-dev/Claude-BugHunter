@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0b0f14;
+  --color-panel: #121820;
+  --color-panel-2: #18202b;
+  --color-line: #243042;
+  --color-muted: #8b98a9;
+  --color-text: #e6edf5;
+  --color-accent: #34d399;
+  --color-accent-2: #22d3ee;
+  --color-warn: #fbbf24;
+  --color-danger: #f87171;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html { color-scheme: dark; }
+body { background: var(--color-bg); color: var(--color-text); }
+::selection { background: color-mix(in oklab, var(--color-accent) 35%, transparent); }
+input, textarea, select { color-scheme: dark; }

@@ -1,0 +1,65 @@
+# Despliegue y supervisión
+
+Tres piezas: **Supabase** (datos y auth), **Vercel** (panel web y cron) y un **servidor con Docker** para el worker. Todas leen las mismas variables (ver `.env.example`); los secretos se configuran en cada plataforma, nunca en el repositorio.
+
+## 1. Supabase
+
+1. Crea un proyecto. En *Database → Extensions* no hace falta activar nada a mano: la migración crea `vector` y `pgcrypto`.
+2. Aplica el esquema (sin el shim local):
+   ```bash
+   supabase link --project-ref <ref> && supabase db push
+   # o bien
+   DATABASE_URL="postgres://…" npx tsx scripts/migrate.ts
+   ```
+3. *Authentication → URL configuration*: añade `https://<tu-dominio>/auth/callback` como URL de redirección.
+4. Registra tu cuenta en `/login`. **El primer usuario es `owner`**; los siguientes son `member` (solo lectura de sus propios datos, sin aprobar ni cambiar configuración). Para promover a alguien a `admin`, hazlo con SQL desde el editor de Supabase: la interfaz no permite cambiar roles (es una acción prohibida para los agentes).
+5. Conexión: para el worker usa la cadena directa o el pooler en modo sesión. `PG_POOL_MAX` limita conexiones por proceso.
+
+## 2. GitHub App
+
+*Settings → Developer settings → GitHub Apps → New*:
+- Permisos de repositorio: **Contents: Read & write**, **Pull requests: Read & write**, **Actions: Read**, **Checks: Read**, **Metadata: Read**. Nada más (ni Administration, ni Secrets, ni Workflows: write).
+- Sin webhook (el worker consulta lo que necesita).
+- Genera una clave privada y guárdala en `GITHUB_APP_PRIVATE_KEY` (una línea con `\n`), junto con `GITHUB_APP_ID` y `GITHUB_APP_SLUG`.
+- Instálala solo en los repositorios que TOTORA AI deba tocar y vincula la instalación en el panel (*GitHub*).
+
+Cada token de instalación dura 1 hora, se pide limitado al repositorio del proyecto y con esos permisos mínimos.
+
+## 3. Vercel (panel web)
+
+1. Importa el repositorio y fija **Root Directory = `totora-ai`**.
+2. Variables: todas las de `.env.example` salvo las del worker (`WORKER_*`, `SANDBOX_*`, `DOCKER_GID`). `NEXT_PUBLIC_*` deben existir **en el build**.
+3. `vercel.json` registra el cron `/api/cron/maintenance` cada 5 minutos con `Authorization: Bearer $CRON_SECRET`. En el plan Hobby los crons solo pueden ser diarios: cambia la expresión o usa un plan Pro. El cron complementa al worker; no lo sustituye.
+4. Para que los agentes creen previews: crea un token en *Account → Tokens* con alcance al equipo (`VERCEL_TOKEN`, `VERCEL_TEAM_ID`) y vincula el ID del proyecto Vercel en cada proyecto de TOTORA.
+
+## 4. Worker (24/7)
+
+Un servidor o VM **dedicada** con Docker (el worker crea contenedores hermanos a través del socket del host, lo que equivale a acceso root en esa máquina: no la compartas con otros servicios).
+
+```bash
+git clone … && cd totora-ai
+cp .env.example .env     # completa los valores
+sudo mkdir -p /var/lib/totora/work
+export DOCKER_GID=$(getent group docker | cut -d: -f3)
+docker pull python:3.12-alpine && docker pull node:22-alpine   # imágenes del sandbox
+docker compose up -d --build
+docker compose logs -f worker
+```
+
+La ruta `/var/lib/totora/work` debe ser idéntica dentro y fuera del contenedor porque los espacios de trabajo se montan en contenedores hermanos. `restart: unless-stopped` lo relanza tras caídas; `stop_grace_period: 60s` permite terminar las tareas en curso (el worker deja de reclamar al recibir SIGTERM). Puedes ejecutar varios workers: la cola es segura con concurrencia.
+
+Sin Docker (`SANDBOX_RUNTIME=disabled`) el worker sigue planificando y diseñando, pero las tareas de implementación **fallan** de forma explícita: nunca se simulan pruebas.
+
+## 5. Supervisión
+
+- `GET /api/health` → `200` si la BD responde y algún worker latió hace < 60 s; `503` en caso contrario. Útil para un monitor externo (UptimeRobot, Better Stack…).
+- `ALERT_WEBHOOK_URL`: el cron envía un aviso si hay tareas en cola y el worker lleva más de 2 minutos sin latir.
+- Panel: *Inicio* (estado de workers y agentes), *Errores*, *Consumo de IA* y *Seguridad* (auditoría).
+
+## 6. Actualizaciones
+
+1. Nuevas migraciones en `supabase/migrations/` (con fecha creciente) → `supabase db push`.
+2. Despliega la web (push a la rama de producción de Vercel).
+3. `docker compose up -d --build` en el servidor del worker.
+
+El CI (`.github/workflows/totora-ai.yml`) ejecuta tipos, lint, pruebas con Postgres+pgvector y Docker reales, build y E2E en cada PR que toque `totora-ai/`.

@@ -2,7 +2,6 @@ import { Pool, type PoolClient } from "pg";
 import { config } from "./config";
 
 declare global {
-  // eslint-disable-next-line no-var
   var __totoraPool: Pool | undefined;
 }
 
@@ -19,6 +18,21 @@ export function getPool(): Pool {
 
 export type Db = Pick<PoolClient, "query">;
 
+/**
+ * Un cliente de transacción solo procesa una consulta a la vez. Esta envoltura
+ * encadena las consultas para que `Promise.all([db.query(...), ...])` sea seguro
+ * (pg lo trata como obsoleto y dejará de admitirlo).
+ */
+export function serialized(client: Db): Db {
+  let tail: Promise<unknown> = Promise.resolve();
+  const query = (...args: unknown[]) => {
+    const run = tail.then(() => (client.query as (...a: unknown[]) => Promise<unknown>).apply(client, args));
+    tail = run.catch(() => undefined);
+    return run;
+  };
+  return { query: query as Db["query"] };
+}
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -34,7 +48,7 @@ export async function withUser<T>(userId: string, fn: (db: Db) => Promise<T>, po
     await client.query("select set_config('request.jwt.claims', $1, true)", [
       JSON.stringify({ sub: userId, role: "authenticated" }),
     ]);
-    const out = await fn(client);
+    const out = await fn(serialized(client));
     await client.query("commit");
     return out;
   } catch (e) {
@@ -50,7 +64,7 @@ export async function withService<T>(fn: (db: Db) => Promise<T>, pool: Pool = ge
   const client = await pool.connect();
   try {
     await client.query("begin");
-    const out = await fn(client);
+    const out = await fn(serialized(client));
     await client.query("commit");
     return out;
   } catch (e) {

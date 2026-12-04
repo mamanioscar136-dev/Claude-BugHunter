@@ -63,7 +63,7 @@ export async function runInSandbox(o: SandboxRunOptions): Promise<SandboxResult>
   const started = Date.now();
   return new Promise((resolve, reject) => {
     // env mínimo: el proceso docker no hereda secretos del worker
-    const child = spawn("docker", args, { env: { PATH: process.env.PATH ?? "/usr/bin:/bin" }, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn("docker", args, { env: { PATH: process.env.PATH ?? "/usr/bin:/bin" } as unknown as NodeJS.ProcessEnv, stdio: ["ignore", "pipe", "pipe"] });
     let stdout = "";
     let stderr = "";
     let timedOut = false;
@@ -71,7 +71,7 @@ export async function runInSandbox(o: SandboxRunOptions): Promise<SandboxResult>
     child.stderr.on("data", (d) => { if (stderr.length < MAX_OUTPUT) stderr += d.toString(); });
     const timer = setTimeout(() => {
       timedOut = true;
-      spawn("docker", ["kill", name], { env: { PATH: process.env.PATH ?? "" } });
+      spawn("docker", ["kill", name], { env: { PATH: process.env.PATH ?? "" } as unknown as NodeJS.ProcessEnv });
     }, o.timeoutMs ?? 300_000);
     child.on("error", (e) => { clearTimeout(timer); reject(e); });
     child.on("close", (code) => {
