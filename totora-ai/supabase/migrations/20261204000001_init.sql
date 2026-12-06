@@ -653,7 +653,7 @@ create or replace function public.match_memories(
   p_owner uuid, p_project uuid, p_query_embedding vector(1536), p_query_text text,
   p_k int default 8, p_include_global boolean default true)
 returns table (id uuid, project_id uuid, kind public.memory_kind, content text, metadata jsonb, score double precision, created_at timestamptz)
-language sql stable security invoker set search_path = public as $$
+language sql stable security invoker set search_path = public, extensions as $$
   select m.id, m.project_id, m.kind, m.content, m.metadata,
          case when p_query_embedding is not null and m.embedding is not null
               then 1 - (m.embedding <=> p_query_embedding)
@@ -737,8 +737,26 @@ create policy gh_select on public.github_installations for select to authenticat
 -- =====================================================================
 -- Privilegios
 -- =====================================================================
-revoke all on all tables in schema public from anon;
-revoke all on all functions in schema public from anon, public;
+-- Solo las tablas y funciones de TOTORA AI (no tocar otros objetos del esquema)
+do $$
+declare r record;
+begin
+  for r in select c.oid::regclass as t from pg_class c join pg_namespace n on n.oid = c.relnamespace
+           where n.nspname = 'public' and c.relkind = 'r' and c.relname in (
+             'profiles','agent_settings','projects','conversations','messages','tasks','task_events','approvals',
+             'memories','ai_usage','audit_log','worker_heartbeats','deployments','test_runs','schedules','github_installations')
+  loop
+    execute format('revoke all on %s from anon', r.t);
+  end loop;
+  for r in select p.oid::regprocedure as f from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname in (
+             'touch_updated_at','task_transition_guard','audit_immutable','handle_new_user','claim_tasks','heartbeat_task',
+             'set_task_phase','finish_task','recover_expired_leases','worker_heartbeat','month_spend','record_ai_usage',
+             'enqueue_due_schedules','log_audit','request_task_cancel','retry_task','decide_approval','match_memories')
+  loop
+    execute format('revoke all on function %s from anon, public', r.f);
+  end loop;
+end $$;
 
 -- El rol del perfil no lo puede cambiar el propio usuario.
 revoke update on public.profiles from authenticated;
