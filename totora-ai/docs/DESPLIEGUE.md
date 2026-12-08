@@ -29,8 +29,10 @@ Cada token de instalación dura 1 hora, se pide limitado al repositorio del proy
 
 1. Importa el repositorio y fija **Root Directory = `totora-ai`**.
 2. Variables: todas las de `.env.example` salvo las del worker (`WORKER_*`, `SANDBOX_*`, `DOCKER_GID`). `NEXT_PUBLIC_*` deben existir **en el build**.
-3. `vercel.json` registra el cron `/api/cron/maintenance` cada 5 minutos con `Authorization: Bearer $CRON_SECRET`. En el plan Hobby los crons solo pueden ser diarios: cambia la expresión o usa un plan Pro. El cron complementa al worker; no lo sustituye.
-4. Para que los agentes creen previews: crea un token en *Account → Tokens* con alcance al equipo (`VERCEL_TOKEN`, `VERCEL_TEAM_ID`) y vincula el ID del proyecto Vercel en cada proyecto de TOTORA.
+3. `vercel.json` registra el cron `/api/cron/maintenance` una vez al día (`17 6 * * *`, UTC) con `Authorization: Bearer $CRON_SECRET`, porque el plan Hobby solo admite crons diarios y rechaza el despliegue con otra frecuencia. El worker ya hace ese mantenimiento cada 30 s; el cron es solo un respaldo. En un plan Pro puedes cambiarlo a `*/5 * * * *` para que avise antes si el worker deja de latir.
+4. **Supabase Auth:** en *Authentication → URL Configuration* pon como *Site URL* el dominio de producción de Vercel y añade `https://<tu-dominio>/auth/callback` a *Redirect URLs*. Si no, los enlaces de confirmación de correo apuntan a `localhost`.
+5. **Conexión a la base de datos:** usa el pooler de Supabase en modo transacción (puerto 6543) con el host que muestra *Connect → Transaction pooler* del proyecto. Para este proyecto es `aws-1-us-west-2.pooler.supabase.com` (comprobado desde la red de Vercel); el usuario tiene la forma `totora_app.<ref-del-proyecto>`.
+6. Para que los agentes creen previews: crea un token en *Account → Tokens* con alcance al equipo (`VERCEL_TOKEN`, `VERCEL_TEAM_ID`) y vincula el ID del proyecto Vercel en cada proyecto de TOTORA.
 
 ## 4. Worker (24/7)
 
