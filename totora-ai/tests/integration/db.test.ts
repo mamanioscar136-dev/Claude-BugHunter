@@ -47,6 +47,26 @@ describe.skipIf(skipDb())("base de datos: RLS, estados y auditoría", () => {
     await expect(withUser(alice, (db) => db.query("insert into public.audit_log (owner_id, actor, action) values ($1,'x','y')", [alice]), testPool())).rejects.toThrow();
   });
 
+  it("un usuario solo puede auditar acciones del panel, nunca suplantar al sistema", async () => {
+    await expect(
+      withUser(alice, (db) => db.query("select public.log_audit('deploy.production', 'x', 'allowed', '{}'::jsonb)"), testPool()),
+    ).rejects.toThrow(/no permitida/);
+    await expect(
+      withUser(alice, (db) => db.query("select public.log_audit('settings.update', 'x', 'denied', '{}'::jsonb)"), testPool()),
+    ).rejects.toThrow(/no permitida/);
+    const r = await testPool().query("select actor from public.audit_log where owner_id = $1 and action = 'settings.update' order by id desc limit 1", [alice]);
+    expect(r.rows[0].actor).toBe(`user:${alice}`);
+  });
+
+  it("las funciones del worker no son ejecutables por usuarios con sesión", async () => {
+    await expect(
+      withUser(alice, (db) => db.query("select * from public.claim_tasks('w', 1, 60)"), testPool()),
+    ).rejects.toThrow(/permission denied/);
+    await expect(
+      withUser(alice, (db) => db.query("select public.month_spend($1)", [alice]), testPool()),
+    ).rejects.toThrow(/permission denied/);
+  });
+
   it("la máquina de estados rechaza transiciones inválidas", async () => {
     const p = testPool();
     const id = (await p.query("insert into public.tasks (owner_id, title, objective, status) values ($1,'t','o','QUEUED') returning id", [alice])).rows[0].id;
