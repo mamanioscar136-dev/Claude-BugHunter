@@ -12,6 +12,12 @@ export function getPool(): Pool {
       max: Number(process.env.PG_POOL_MAX ?? 5),
       ssl: /sslmode=require|supabase\.(co|com)/.test(config.databaseUrl) ? { rejectUnauthorized: false } : undefined,
     });
+    // Una conexión inactiva que el servidor corta (reinicio, pooler, red) emite "error" en el pool.
+    // Sin este manejador Node lo trata como excepción no capturada y tumba el proceso entero.
+    // El pool descarta ese cliente y abre otro en la siguiente consulta.
+    globalThis.__totoraPool.on("error", (err) => {
+      console.error(`[db] conexión inactiva perdida: ${err.message}`);
+    });
   }
   return globalThis.__totoraPool;
 }

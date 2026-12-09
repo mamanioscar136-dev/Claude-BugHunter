@@ -6,6 +6,7 @@
  */
 import { hostname } from "node:os";
 import { randomUUID } from "node:crypto";
+import { writeFile } from "node:fs/promises";
 import { getPool } from "../src/lib/db";
 import { config } from "../src/lib/config";
 import { dockerAvailable } from "../src/lib/sandbox";
@@ -21,6 +22,14 @@ export interface WorkerOptions {
   pollMs?: number;
   services?: Partial<Services>;
   log?: (msg: string) => void;
+  /** Archivo donde se escribe la hora de cada latido correcto (lo lee el HEALTHCHECK de Docker). */
+  healthFile?: string;
+  /** Intervalo entre latidos en ms (15 s por defecto). */
+  heartbeatMs?: number;
+  /** Latidos fallidos seguidos tras los que se llama a onUnrecoverable. */
+  maxHeartbeatFailures?: number;
+  /** Se llama cuando la base de datos lleva demasiados latidos sin responder. */
+  onUnrecoverable?: (reason: string) => void;
 }
 
 export class Worker {
@@ -28,6 +37,7 @@ export class Worker {
   private active = new Map<string, Promise<unknown>>();
   private stopping = false;
   private timers: NodeJS.Timeout[] = [];
+  private heartbeatFailures = 0;
   private services!: Services;
   private readonly log: (msg: string) => void;
 
@@ -48,7 +58,7 @@ export class Worker {
     this.log(`iniciado (concurrencia ${this.concurrency}, sandbox ${this.services.sandboxEnabled ? "docker" : "NO disponible"})`);
     await this.heartbeat();
     await this.maintenance();
-    this.timers.push(setInterval(() => this.heartbeat().catch((e) => this.log(`heartbeat error: ${e.message}`)), 15_000));
+    this.timers.push(setInterval(() => void this.beat(), this.opts.heartbeatMs ?? 15_000));
     this.timers.push(setInterval(() => this.maintenance().catch((e) => this.log(`mantenimiento error: ${e.message}`)), 30_000));
     this.timers.push(setInterval(() => this.tick().catch((e) => this.log(`tick error: ${e.message}`)), this.opts.pollMs ?? config.workerPollMs));
   }
@@ -59,6 +69,22 @@ export class Worker {
 
   async heartbeat(status: "running" | "draining" | "stopped" = this.stopping ? "draining" : "running") {
     await this.services.db.query("select public.worker_heartbeat($1,$2,$3,$4,$5)", [this.id, hostname(), VERSION, this.active.size, status]);
+    if (this.opts.healthFile) await writeFile(this.opts.healthFile, String(Date.now()));
+  }
+
+  /** Latido periódico: cuenta los fallos seguidos y avisa si la base de datos no vuelve. */
+  private async beat() {
+    try {
+      await this.heartbeat();
+      this.heartbeatFailures = 0;
+    } catch (e) {
+      this.heartbeatFailures++;
+      this.log(`heartbeat error (${this.heartbeatFailures} seguido(s)): ${(e as Error).message}`);
+      const max = this.opts.maxHeartbeatFailures;
+      if (max && this.heartbeatFailures >= max && !this.stopping) {
+        this.opts.onUnrecoverable?.(`${this.heartbeatFailures} latidos seguidos fallidos`);
+      }
+    }
   }
 
   /** Recuperación de leases expirados + programaciones vencidas. */
@@ -103,7 +129,16 @@ export class Worker {
 }
 
 if (require.main === module) {
-  const w = new Worker();
+  const w = new Worker({
+    healthFile: process.env.WORKER_HEALTH_FILE ?? "/tmp/totora-worker-alive",
+    // 8 latidos de 15 s = 2 minutos sin base de datos: salir para que Docker reinicie el worker.
+    // Las tareas en curso no se pierden: sus leases expiran y otra instancia las recupera.
+    maxHeartbeatFailures: 8,
+    onUnrecoverable: (reason) => {
+      console.error(`Worker sin latido (${reason}); saliendo para que se reinicie.`);
+      process.exit(1);
+    },
+  });
   w.start().catch((e) => {
     console.error(`No se pudo iniciar el worker: ${e.message}`);
     process.exit(1);

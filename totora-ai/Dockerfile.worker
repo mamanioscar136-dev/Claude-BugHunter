@@ -20,5 +20,9 @@ ENV NODE_ENV=production \
 RUN mkdir -p /var/lib/totora/work && chown node:node /var/lib/totora/work
 USER node
 
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD node -e "process.exit(0)"
+# Sano solo si el worker registró un latido en la base de datos hace menos de 60 s
+# (el worker escribe la hora en WORKER_HEALTH_FILE tras cada latido correcto).
+ENV WORKER_HEALTH_FILE=/tmp/totora-worker-alive
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD node -e "const t=Number(require('fs').readFileSync(process.env.WORKER_HEALTH_FILE,'utf8'));process.exit(Date.now()-t<60000?0:1)"
 CMD ["npx", "tsx", "worker/index.ts"]
