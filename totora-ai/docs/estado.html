@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estado de TOTORA AI</title>
+<meta name="claude:search" content="Mapa del estado de una plataforma de desarrollo con agentes: qué piezas ya funcionan (panel web, base de datos, inicio de sesión) y cuáles faltan (worker 24/7, clave de IA, GitHub App). Un diagrama de arquitectura con piezas en verde y rosa, una lista de pendientes y los pasos para encender el worker. Parecido a un tablero de estado o un diagrama de despliegue.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#eaf5ef);--ok:#00a86b;--okbg:light-dark(#d6f5e7,#0b3a27);--no:light-dark(#ffd6e0,#4a1626);--noink:light-dark(#9b1238,#ffb3c6);--line:light-dark(#0b0b0b,#eaf5ef);--mute:light-dark(#4a4a4a,#a9c2b5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--ok);color:#04140d;padding:28px 0 24px}
+h1{font-weight:800;font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 8px}
+header p{margin:0;max-width:62ch;font-size:17px}
+.box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:3px solid var(--line)}
+.box>section{padding:28px 20px}
+.box>section+section{border-left:3px solid var(--line)}
+.okz{background:var(--okbg)}.noz{background:var(--no)}
+h2{font-weight:800;font-size:24px;line-height:1.15;margin:0 0 14px}
+figure{margin:0;padding:28px 0 8px}
+svg{display:block;width:100%;height:auto;color:var(--ink)}
+figcaption{color:var(--mute);font-size:14px;margin-top:10px;max-width:70ch}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+ul li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start}
+ul li b{display:block}
+ul li span{color:var(--mute);font-size:14px}
+.dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;margin-top:2px}
+.y{background:var(--ok);color:#fff}.n{background:var(--noink);color:var(--bg)}
+.noz li span{color:var(--ink);opacity:.8}
+.card{display:inline-grid;gap:2px;border:3px solid var(--line);padding:14px 18px;background:var(--bg);margin:6px 0 14px}
+.card small{font-size:13px;color:var(--mute)}
+.card strong{font-size:22px;color:var(--noink)}
+ol{margin:0;padding-left:22px;display:grid;gap:10px}
+pre{max-width:100%;background:#04140d;color:#d6f5e7;padding:14px 16px;font-size:14px;margin:8px 0 0;border-radius:4px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border:3px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;margin-top:10px}
+button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.steps{padding:28px 20px 40px}
+.dg{overflow-x:auto}.dg svg{min-width:680px}
+footer{color:var(--mute);font-size:13px;padding:0 0 30px}
+@media(max-width:760px){.box{grid-template-columns:minmax(0,1fr)}.box>section+section{border-left:0;border-top:3px solid var(--line)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>El panel funciona; falta encender el worker</h1>
+<p>La web, la base de datos y el inicio de sesión ya están en marcha. Las tareas no se ejecutan porque el programa que las procesa (el worker) todavía no está instalado en ningún servidor.</p>
+</div></header>
+
+<div class="wrap">
+<figure>
+<div class="dg"><svg viewBox="0 0 960 400" role="img" aria-label="Diagrama: navegador, panel en Vercel y Supabase funcionan; el worker en un VPS, la clave de IA y la GitHub App faltan.">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d6336c"/></marker>
+</defs>
+<g font-family="Schibsted Grotesk,system-ui,sans-serif" font-size="13" fill="currentColor">
+<!-- working zone -->
+<rect x="10" y="10" width="560" height="150" fill="#00a86b" fill-opacity=".14" stroke="#00a86b" stroke-width="2"/>
+<text x="24" y="32" font-weight="800" fill="#00a86b">YA FUNCIONA</text>
+<!-- missing zone -->
+<rect x="10" y="200" width="940" height="190" fill="#ff8fab" fill-opacity=".18" stroke="#d6336c" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="24" y="222" font-weight="800" fill="#d6336c">FALTA (lo pones tú)</text>
+
+<!-- Browser -->
+<rect x="30" y="55" width="140" height="80" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="100" y="88" text-anchor="middle" font-weight="800" font-size="15">Tu navegador</text>
+<text x="100" y="108" text-anchor="middle">login ✓ · panel</text>
+<!-- Vercel -->
+<rect x="230" y="55" width="140" height="80" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="300" y="88" text-anchor="middle" font-weight="800" font-size="15">Panel web</text>
+<text x="300" y="108" text-anchor="middle">Vercel</text>
+<!-- Supabase -->
+<rect x="420" y="55" width="140" height="80" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="490" y="88" text-anchor="middle" font-weight="800" font-size="15">Base de datos</text>
+<text x="490" y="108" text-anchor="middle">Supabase · cola</text>
+
+<line x1="170" y1="95" x2="226" y2="95" stroke="currentColor" stroke-width="2" marker-end="url(#a)"/>
+<text x="198" y="85" text-anchor="middle" font-size="11">abre</text>
+<line x1="370" y1="95" x2="416" y2="95" stroke="currentColor" stroke-width="2" marker-end="url(#a)"/>
+<text x="393" y="85" text-anchor="middle" font-size="11">tareas</text>
+
+<!-- Worker -->
+<rect x="400" y="245" width="180" height="110" rx="6" fill="none" stroke="#d6336c" stroke-width="3"/>
+<text x="490" y="280" text-anchor="middle" font-weight="800" font-size="15">Worker 24/7</text>
+<text x="490" y="300" text-anchor="middle">en un VPS Ubuntu</text>
+<text x="490" y="320" text-anchor="middle" font-size="12">install-worker.sh</text>
+<text x="490" y="340" text-anchor="middle" font-size="12" fill="#d6336c">no instalado</text>
+
+<path d="M470 140 L470 240" stroke="#d6336c" stroke-width="2" stroke-dasharray="6 4" fill="none" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<text x="462" y="180" text-anchor="end" font-size="11" fill="#d6336c">recoge tareas</text>
+<text x="462" y="195" text-anchor="end" font-size="11" fill="#d6336c">+ latido cada 15 s</text>
+
+<!-- AI -->
+<rect x="660" y="235" width="250" height="56" rx="6" fill="none" stroke="#d6336c" stroke-width="2"/>
+<text x="785" y="259" text-anchor="middle" font-weight="800">Clave de IA</text>
+<text x="785" y="277" text-anchor="middle" font-size="12">OpenAI o Anthropic</text>
+<!-- Docker -->
+<rect x="660" y="310" width="250" height="56" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="785" y="334" text-anchor="middle" font-weight="800">Contenedores Docker</text>
+<text x="785" y="352" text-anchor="middle" font-size="12">los instala el script</text>
+
+<line x1="580" y1="275" x2="656" y2="265" stroke="#d6336c" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="618" y="258" text-anchor="middle" font-size="11" fill="#d6336c">pide código</text>
+<line x1="580" y1="325" x2="656" y2="337" stroke="currentColor" stroke-width="2" marker-end="url(#a)"/>
+<text x="618" y="350" text-anchor="middle" font-size="11">prueba</text>
+
+<!-- GitHub App -->
+<rect x="40" y="260" width="250" height="70" rx="6" fill="none" stroke="#d6336c" stroke-width="2"/>
+<text x="165" y="290" text-anchor="middle" font-weight="800">GitHub App</text>
+<text x="165" y="310" text-anchor="middle" font-size="12">para abrir PRs en tus repos</text>
+<line x1="396" y1="300" x2="294" y2="300" stroke="#d6336c" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="345" y="290" text-anchor="middle" font-size="11" fill="#d6336c">sube cambios</text>
+</g>
+</svg></div>
+<figcaption>Verde: ya funciona y está comprobado. Rosa discontinuo: lo que falta. Sin el worker, las tareas que crees en el panel se quedan en cola.</figcaption>
+</figure>
+</div>
+
+<div class="box">
+<section class="okz">
+<h2>Ya funciona</h2>
+<ul id="ok"></ul>
+</section>
+<section class="noz">
+<h2>Falta</h2>
+<div class="card"><small>Lo que ves ahora en el panel</small><strong>Sin conexión</strong><small>Ningún worker registrado</small></div>
+<ul id="no"></ul>
+</section>
+</div>
+
+<div class="wrap steps">
+<h2>Cómo encender el worker</h2>
+<ol>
+<li>Contrata un VPS con Ubuntu 22.04 o 24.04 (por ejemplo Hostinger KVM 1 o KVM 2, de unos 5 a 10 US$ al mes).</li>
+<li>Consigue una clave de IA de OpenAI o de Anthropic.</li>
+<li>Entra al VPS por SSH y ejecuta:
+<pre id="cmd">curl -fsSLO https://raw.githubusercontent.com/mamanioscar136-dev/Claude-BugHunter/ccr-5234896e-28u7py/totora-ai/scripts/install-worker.sh
+sudo bash install-worker.sh</pre>
+<button id="copy" type="button">Copiar comandos</button>
+</li>
+<li>El script te pide la <code>DATABASE_URL</code> y la clave de IA. En 2 o 3 minutos la tarjeta Worker del panel pasa a <b>En línea</b>.</li>
+</ol>
+</div>
+<div class="wrap"><footer>Estado comprobado el 12 de diciembre de 2026: <code>/api/health</code> responde base de datos ok y worker sin latido.</footer></div>
+
+<script>
+{
+const ok=[
+ ["Panel web en producción","totora-ai.vercel.app, desplegado desde la rama de trabajo"],
+ ["Base de datos Supabase","tablas, seguridad por filas y cola de tareas"],
+ ["Conexión cifrada y verificada","certificado de Supabase comprobado"],
+ ["Inicio de sesión","tu cuenta es propietaria; recuperación de contraseña lista"],
+ ["Código del worker probado","se reinicia solo si pierde la base de datos"],
+ ["Pruebas","71 unitarias y 18 de navegador superadas"]
+];
+const no=[
+ ["Un servidor para el worker","VPS con Ubuntu; tu cuenta de Hostinger no tiene ninguno"],
+ ["Clave de IA","la de este entorno no es válida"],
+ ["GitHub App","docs/DESPLIEGUE.md, sección 2"],
+ ["URLs en Supabase Auth","Site URL y redirección a /auth/callback"],
+ ["Rama de producción en Vercel","para que cada push se publique solo"]
+];
+const row=(t,c,s)=>`<li><div class="dot ${c}">${s}</div><div><b>${t[0]}</b><span>${t[1]}</span></div></li>`;
+document.getElementById('ok').innerHTML=ok.map(t=>row(t,'y','✓')).join('');
+document.getElementById('no').innerHTML=no.map(t=>row(t,'n','!')).join('');
+const b=document.getElementById('copy');
+b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('cmd').textContent);b.textContent='Copiado'}catch(e){b.textContent='Selecciona y copia a mano'}});
+}
+</script>
+</body>
+</html>
