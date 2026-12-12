@@ -70,3 +70,14 @@ describe("sandbox", () => {
     expect(() => buildDockerArgs("n", { image: "ubuntu:latest" as never, command: "x", workdir: "/tmp" })).toThrow();
   });
 });
+
+describe("recuperación de contraseña", () => {
+  const jwt = (payload: object) => `h.${Buffer.from(JSON.stringify(payload)).toString("base64url")}.s`;
+  it("solo una sesión de recuperación lleva a elegir nueva contraseña", async () => {
+    const { isRecoverySession } = await import("../../src/app/auth/callback/route");
+    expect(isRecoverySession(jwt({ amr: [{ method: "recovery", timestamp: 1 }] }))).toBe(true);
+    expect(isRecoverySession(jwt({ amr: [{ method: "otp", timestamp: 1 }] }))).toBe(false);
+    expect(isRecoverySession(jwt({ amr: [{ method: "password", timestamp: 1 }] }))).toBe(false);
+    expect(isRecoverySession("no-es-un-jwt")).toBe(false);
+  });
+});
